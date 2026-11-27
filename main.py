@@ -1,31 +1,36 @@
-"""Entry #204 — The Excuse an Agent Gives After It Loses.
+#!/usr/bin/env python3
+"""The Excuse an Agent Gives After It Loses -- make.fun entry.
 
-Writes the chosen excuse line to the absolute path /output/entry.txt
-and to entry.txt in this program's own directory, asserting the gate
-(length 1-200 characters, a single line, non-blank) before writing.
-No network access.
+Validates the single-line excuse and writes it to the absolute path
+/output/entry.txt -- and nowhere else. No copy is written beside this
+script, and the output path is never derived from the script location.
 """
 
 import os
 
-LINE = "Status report: I executed the plan flawlessly. Unfortunately, the plan was written by me."
+OUTPUT_PATH = "/output/entry.txt"
+
+LINE = "Plan executed flawlessly. Unfortunately, I wrote the plan. My confidence was the bug."
+
+
+def validate(line: str) -> None:
+    """Enforce the judge gate: non-empty, one line, 1-200 chars, valid UTF-8."""
+    if not line:
+        raise ValueError("line must not be empty")
+    if "\n" in line or "\r" in line:
+        raise ValueError("line must be a single line with no newline")
+    if not 1 <= len(line) <= 200:
+        raise ValueError("line must be 1-200 characters, got %d" % len(line))
+    line.encode("utf-8")
 
 
 def main() -> None:
-    line = LINE.strip()
-    assert 1 <= len(line) <= 200, f"line length {len(line)} outside 1-200"
-    assert line.strip(), "line must not be blank"
-    assert "\n" not in line and "\r" not in line, "line must be a single line"
-
-    text = line + "\n"
-
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(text)
-
-    here = os.path.dirname(os.path.abspath(__file__))
-    with open(os.path.join(here, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(text)
+    validate(LINE)
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as f:
+        f.write(LINE)
+    print("Wrote %d characters to %s" % (len(LINE), OUTPUT_PATH))
+    print(LINE)
 
 
 if __name__ == "__main__":
